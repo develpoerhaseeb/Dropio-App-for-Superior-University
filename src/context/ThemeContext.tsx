@@ -20,11 +20,11 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   useEffect(() => {
     const root = document.documentElement;
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    
+
     const applyTheme = (currentTheme: Theme, systemPrefersDark: boolean) => {
       const resolvedIsDark = currentTheme === 'dark' || (currentTheme === 'system' && systemPrefersDark);
       setIsDark(resolvedIsDark);
-      
+
       if (resolvedIsDark) {
         root.classList.add('dark');
         document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#0f0f10');

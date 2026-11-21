@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import clsx from 'clsx';
+import { createPortal } from 'react-dom';
 
 interface LogoutAnimationOverlayProps {
   onComplete: () => void;
@@ -28,8 +28,13 @@ export const LogoutAnimationOverlay: React.FC<LogoutAnimationOverlayProps> = ({ 
     return () => clearTimeout(timer);
   }, [onComplete]);
 
-  return (
-    <div className="fixed inset-0 z-[100] bg-[#1e2235]/95 backdrop-blur-sm flex flex-col items-center justify-center animate-in fade-in duration-300">
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
+    <div
+      style={{ zIndex: 'var(--z-modal)' }}
+      className="fixed inset-0 z-modal bg-[#1e2235]/95 backdrop-blur-sm flex flex-col items-center justify-center animate-in fade-in duration-300"
+    >
       <div className="logout-overlay-wrapper relative w-64 h-80 md:w-80 md:h-96 flex flex-col items-center justify-center">
         
         <svg viewBox="0 0 100 120" className="w-full h-full max-h-[350px] overflow-visible" aria-hidden="true">
@@ -72,6 +77,7 @@ export const LogoutAnimationOverlay: React.FC<LogoutAnimationOverlayProps> = ({ 
           See you soon!
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

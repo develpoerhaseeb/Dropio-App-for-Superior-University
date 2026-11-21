@@ -1,8 +1,8 @@
 import React from 'react';
 import { useAuth } from '../context/AuthContext';
-import { LogOut } from 'lucide-react';
 import { LogoutButton } from '../components/LogoutButton';
 import { useTheme } from '../context/ThemeContext';
+import { HamburgerButton } from '../context/SidebarContext';
 import clsx from 'clsx';
 
 const Profile = () => {
@@ -11,15 +11,19 @@ const Profile = () => {
 
   return (
     <div className="p-4 h-full flex flex-col pt-safe">
-      <h1 className="text-2xl font-bold text-text mb-4">Your Profile</h1>
+      <div className="flex items-center gap-3 mb-4">
+        <HamburgerButton />
+        <h1 className="text-2xl font-bold text-text">Your Profile</h1>
+      </div>
       
       <div className="p-6 bg-surface border border-border rounded-xl shadow-sm mb-6">
         {user && (
           <div className="mb-6 border-b border-border pb-6">
             <h2 className="font-semibold text-lg text-text">{user.name}</h2>
             <p className="text-text-muted text-sm">{user.email}</p>
-            <div className="mt-3 inline-block px-3 py-1 bg-primary-50 text-primary-700 text-xs font-medium rounded-full capitalize">
-              Role: {user.role}
+            <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 text-xs font-semibold rounded-full">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              Verified Student
             </div>
           </div>
         )}

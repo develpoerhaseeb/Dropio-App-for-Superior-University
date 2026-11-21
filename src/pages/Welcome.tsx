@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Car, PiggyBank, GraduationCap, ChevronRight } from 'lucide-react';
+import { Button } from '../components/Button';
 
 const Welcome = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -29,13 +30,15 @@ const Welcome = () => {
     }
   };
 
+  const navigate = useNavigate();
+
   return (
-    <div className="bg-white rounded-3xl shadow-xl p-8 w-full border border-gray-100 flex flex-col min-h-[400px]">
+    <div className="bg-surface text-text rounded-3xl shadow-xl p-8 w-full border border-border flex flex-col min-h-[400px] animate-auth-card-enter">
       <div className="flex-1 flex flex-col items-center justify-center text-center">
         <div className="transition-all duration-500 ease-in-out transform">
           {slides[currentSlide].icon}
-          <h2 className="text-2xl font-bold text-gray-900 mb-3">{slides[currentSlide].title}</h2>
-          <p className="text-gray-500 text-sm max-w-[250px] mx-auto leading-relaxed">
+          <h2 className="text-2xl font-bold text-text mb-3">{slides[currentSlide].title}</h2>
+          <p className="text-text-muted text-sm max-w-[250px] mx-auto leading-relaxed">
             {slides[currentSlide].desc}
           </p>
         </div>
@@ -55,26 +58,34 @@ const Welcome = () => {
 
       <div className="space-y-3">
         {currentSlide < slides.length - 1 ? (
-          <button
+          <Button
+            variant="primary"
+            fullWidth
+            size="lg"
             onClick={nextSlide}
-            className="w-full bg-black text-white font-semibold rounded-xl py-3.5 flex items-center justify-center hover:bg-gray-800 transition-colors"
+            icon={<ChevronRight className="ml-1 h-5 w-5" />}
+            iconPosition="right"
           >
-            Next <ChevronRight className="ml-1 h-5 w-5" />
-          </button>
+            Next
+          </Button>
         ) : (
-          <Link
-            to="/signup"
-            className="w-full bg-black text-white font-semibold rounded-xl py-3.5 flex items-center justify-center hover:bg-gray-800 transition-colors"
+          <Button
+            variant="primary"
+            fullWidth
+            size="lg"
+            onClick={() => navigate('/signup')}
           >
             Get Started
-          </Link>
+          </Button>
         )}
-        <Link
-          to="/login"
-          className="w-full bg-white text-gray-900 border border-gray-200 font-semibold rounded-xl py-3.5 flex items-center justify-center hover:bg-gray-50 transition-colors"
+        <Button
+          variant="outline"
+          fullWidth
+          size="lg"
+          onClick={() => navigate('/login')}
         >
           I already have an account
-        </Link>
+        </Button>
       </div>
     </div>
   );

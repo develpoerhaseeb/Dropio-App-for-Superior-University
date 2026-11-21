@@ -1,2 +1,3 @@
 export const OTP_LENGTH = 4;
-export const MOCK_OTP_CODE = '1234';
+export const DEV_OTP_CODE = '1234';
+

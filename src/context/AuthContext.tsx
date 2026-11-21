@@ -16,16 +16,27 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Check local storage on mount
-    const storedUser = localStorage.getItem('campus_ride_user');
-    if (storedUser) {
-      try {
-        setUser(JSON.parse(storedUser));
-      } catch (e) {
-        console.error('Failed to parse stored user', e);
+    const syncUser = () => {
+      const storedUser = localStorage.getItem('campus_ride_user');
+      if (storedUser) {
+        try {
+          setUser(JSON.parse(storedUser));
+        } catch (e) {
+          console.error('Failed to parse stored user', e);
+        }
+      } else {
+        setUser(null);
       }
-    }
-    setIsLoading(false);
+      setIsLoading(false);
+    };
+
+    syncUser();
+    window.addEventListener('campus-rides-user-switched', syncUser);
+    window.addEventListener('storage', syncUser);
+    return () => {
+      window.removeEventListener('campus-rides-user-switched', syncUser);
+      window.removeEventListener('storage', syncUser);
+    };
   }, []);
 
   const login = (newUser: User) => {

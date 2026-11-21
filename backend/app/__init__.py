@@ -1,0 +1,1 @@
+"""Campus Rides backend application."""

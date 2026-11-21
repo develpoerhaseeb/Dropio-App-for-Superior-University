@@ -4,7 +4,7 @@ import { Key, ShieldCheck, Loader2 } from 'lucide-react';
 import clsx from 'clsx';
 import { api } from '../api';
 import { useAuth } from '../context/AuthContext';
-import { OTP_LENGTH, MOCK_OTP_CODE } from '../config/otp';
+import { OTP_LENGTH, DEV_OTP_CODE } from '../config/otp';
 import type { User } from '../types';
 
 type Phase = 'idle' | 'verifying' | 'success' | 'error' | 'locked';
@@ -30,11 +30,6 @@ const VerifyEmail = () => {
   
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
-  // Prevent direct access without state
-  if (!email || !pendingUser) {
-    return <Navigate to="/signup" replace />;
-  }
-
   // Resend Countdown
   useEffect(() => {
     if (countdown > 0 && phase !== 'success') {
@@ -53,6 +48,11 @@ const VerifyEmail = () => {
       setAttempts(0);
     }
   }, [lockCountdown, phase]);
+
+  // Prevent direct access without state
+  if (!email || !pendingUser) {
+    return <Navigate to="/signup" replace />;
+  }
 
   const focusNext = (index: number) => {
     if (index < OTP_LENGTH - 1) {
@@ -148,7 +148,7 @@ const VerifyEmail = () => {
         navigate('/');
       }, 1500);
 
-    } catch (err) {
+    } catch (_err) {
       // Error Path
       await new Promise(resolve => setTimeout(resolve, 3000));
       
@@ -194,7 +194,7 @@ const VerifyEmail = () => {
       {/* Dev Hint */}
       {import.meta.env.DEV && (
         <div className="absolute top-4 bg-yellow-500 text-black px-4 py-2 rounded-lg text-xs font-bold shadow-lg z-50">
-          DEV HINT: OTP is {MOCK_OTP_CODE}
+          DEV HINT: OTP is {DEV_OTP_CODE}
         </div>
       )}
 
@@ -336,6 +336,12 @@ const VerifyEmail = () => {
         </button>
 
       </div>
+
+      {import.meta.env.DEV && (
+        <p className="mt-4 text-xs text-neutral-400 font-mono text-center">
+          Dev hint: Code is 1234
+        </p>
+      )}
     </div>
   );
 };

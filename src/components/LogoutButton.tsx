@@ -48,9 +48,7 @@ export const LogoutButton: React.FC<LogoutButtonProps> = ({
         aria-label="Log out"
         className={clsx(
           'logout-btn relative flex items-center justify-between px-5 py-3 rounded-xl font-semibold transition-all duration-300 outline-none focus:ring-2 focus:ring-offset-2',
-          theme === 'light' 
-            ? 'bg-[#1e2235] text-white hover:bg-[#2a2e45] focus:ring-[#1e2235]' 
-            : 'bg-white text-gray-900 border border-gray-200 hover:bg-gray-50 focus:ring-gray-200',
+          'bg-neutral-900 text-white hover:bg-neutral-800 focus:ring-neutral-900 dark:bg-neutral-100 dark:text-neutral-950 dark:hover:bg-neutral-200 dark:focus:ring-neutral-300',
           isLoggingOut && 'cursor-not-allowed opacity-90',
           !isLoggingOut && 'hover:scale-[1.02]',
           className

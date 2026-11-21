@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -12,18 +14,35 @@
   --color-primary-500: #FF8A1F;
   --color-primary-600: #FF6A00;
   --color-primary-900: #b34a00;
-  
+
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
 }
 
 @layer base {
   :root {
-    --bg: #f9fafb; /* gray-50 */
+    --bg: #f9fafb;
+    /* gray-50 */
     --surface: #ffffff;
-    --surface-2: #f3f4f6; /* gray-100 */
-    --text: #111827; /* gray-900 */
-    --text-muted: #6b7280; /* gray-500 */
-    --border: #f3f4f6; /* gray-100 */
+    --surface-2: #f3f4f6;
+    /* gray-100 */
+    --text: #111827;
+    /* gray-900 */
+    --text-muted: #6b7280;
+    /* gray-500 */
+    --border: #f3f4f6;
+    /* gray-100 */
+    --nav-h: 72px;
+
+    /* Stacking Context & Z-Index Scale */
+    --z-map: 0;
+    --z-map-controls: 10;
+    --z-header: 20;
+    --z-dim: 40;
+    --z-dock: 50;
+    --z-sidebar-backdrop: 80;
+    --z-sidebar: 90;
+    --z-modal: 100;
+    --z-toast: 110;
   }
 
   .dark {
@@ -33,6 +52,7 @@
     --text: #f9fafb;
     --text-muted: #9ca3af;
     --border: #2a2a2d;
+    --nav-h: 72px;
   }
 
   body {
@@ -41,55 +61,37 @@
 }
 
 @layer utilities {
+  /* Z-Index Scale Utilities */
+  .z-map { z-index: var(--z-map); }
+  .z-map-controls { z-index: var(--z-map-controls); }
+  .z-header { z-index: var(--z-header); }
+  .z-dim { z-index: var(--z-dim); }
+  .z-dock { z-index: var(--z-dock); }
+  .z-sidebar-backdrop { z-index: var(--z-sidebar-backdrop); }
+  .z-sidebar { z-index: var(--z-sidebar); }
+  .z-modal { z-index: var(--z-modal); }
+  .z-toast { z-index: var(--z-toast); }
+
   /* Auth Screen Layout */
   .bg-auth-gradient {
     background: linear-gradient(135deg, #FF8A1F 0%, #FF6A00 100%);
   }
 
-  /* Form Entrance */
-  @keyframes form-enter {
+  /* Auth Screen Card Entrance */
+  @keyframes auth-card-enter {
     from {
       opacity: 0;
-      transform: translateX(-30px);
+      transform: translateY(16px);
     }
+
     to {
       opacity: 1;
-      transform: translateX(0);
+      transform: translateY(0);
     }
   }
-  .animate-form-enter {
-    animation: form-enter 0.8s ease-out 1.2s both;
-  }
 
-  /* Character Animations */
-  @keyframes char-translate-mobile {
-    from { transform: translateX(-120vw); }
-    to { transform: translateX(0); }
-  }
-  @keyframes char-translate-desktop {
-    from { transform: translateX(-60vw); }
-    to { transform: translateX(0); }
-  }
-  
-  @keyframes char-bob {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    50% { transform: translateY(-12px) rotate(4deg); }
-  }
-
-  @keyframes char-arrive {
-    0% { transform: rotate(0deg) translateX(0); }
-    40% { transform: rotate(6deg) translateX(10px); }
-    100% { transform: rotate(0deg) translateX(0); }
-  }
-
-  @keyframes char-idle {
-    0%, 100% { transform: scale(1) translateY(0) rotate(0deg); }
-    50% { transform: scale(1.02) translateY(-4px) rotate(1deg); }
-  }
-
-  @keyframes shadow-pulse {
-    0%, 100% { transform: scale(1); opacity: 0.4; }
-    50% { transform: scale(0.8); opacity: 0.2; }
+  .animate-auth-card-enter {
+    animation: auth-card-enter 350ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
   /* Glassy OTP New Animations */
@@ -101,7 +103,7 @@
     align-items: center;
     justify-content: center;
   }
-  
+
   .otp-orbit-wrapper {
     position: absolute;
     width: 100%;
@@ -124,55 +126,103 @@
     position: absolute;
     inset: -2px;
     border-radius: inherit;
-    background: conic-gradient(
-      from 0deg,
-      transparent 0deg,
-      transparent 70deg,
-      #f97316 90deg,
-      #ef4444 110deg,
-      transparent 130deg,
-      transparent 250deg,
-      #f97316 270deg,
-      #ef4444 290deg,
-      transparent 310deg
-    );
+    background: conic-gradient(from 0deg,
+        transparent 0deg,
+        transparent 70deg,
+        #f97316 90deg,
+        #ef4444 110deg,
+        transparent 130deg,
+        transparent 250deg,
+        #f97316 270deg,
+        #ef4444 290deg,
+        transparent 310deg);
     opacity: 0;
     pointer-events: none;
-    -webkit-mask: 
-      linear-gradient(#fff 0 0) content-box, 
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
       linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
-            mask-composite: exclude;
+    mask-composite: exclude;
     padding: 2px;
   }
 
   /* 0 -> 2.75s Sequence */
   @keyframes otp-sequence {
-    0% { transform: translateX(var(--offset-x)) scale(1); opacity: 1; animation-timing-function: ease-in; }
-    12.7% { transform: translate(0, 0) scale(1); opacity: 1; animation-timing-function: ease-out; }
-    25.4% { transform: translate(calc(var(--dir-x) * 44px), calc(var(--dir-y) * 44px)) scale(0.85); opacity: 1; animation-timing-function: ease-in-out; }
-    56.3% { transform: translate(calc(var(--dir-x) * 52px), calc(var(--dir-y) * 52px)) scale(0.85); opacity: 1; animation-timing-function: ease-in-out; }
-    87.2% { transform: translate(calc(var(--dir-x) * 44px), calc(var(--dir-y) * 44px)) scale(0.85); opacity: 1; animation-timing-function: ease-in; }
-    100% { transform: translate(0, 0) scale(0.1); opacity: 0; }
+    0% {
+      transform: translateX(var(--offset-x)) scale(1);
+      opacity: 1;
+      animation-timing-function: ease-in;
+    }
+
+    12.7% {
+      transform: translate(0, 0) scale(1);
+      opacity: 1;
+      animation-timing-function: ease-out;
+    }
+
+    25.4% {
+      transform: translate(calc(var(--dir-x) * 44px), calc(var(--dir-y) * 44px)) scale(0.85);
+      opacity: 1;
+      animation-timing-function: ease-in-out;
+    }
+
+    56.3% {
+      transform: translate(calc(var(--dir-x) * 52px), calc(var(--dir-y) * 52px)) scale(0.85);
+      opacity: 1;
+      animation-timing-function: ease-in-out;
+    }
+
+    87.2% {
+      transform: translate(calc(var(--dir-x) * 44px), calc(var(--dir-y) * 44px)) scale(0.85);
+      opacity: 1;
+      animation-timing-function: ease-in;
+    }
+
+    100% {
+      transform: translate(0, 0) scale(0.1);
+      opacity: 0;
+    }
   }
 
   @keyframes otp-arcs {
-    0%, 12.7% { opacity: 0; }
-    25.4%, 87.2% { opacity: 1; }
-    100% { opacity: 0; }
+
+    0%,
+    12.7% {
+      opacity: 0;
+    }
+
+    25.4%,
+    87.2% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0;
+    }
   }
 
   @keyframes otp-orbit {
-    0%, 25.4% { transform: rotate(0deg); animation-timing-function: ease-in-out; }
-    87.2%, 100% { transform: rotate(360deg); }
+
+    0%,
+    25.4% {
+      transform: rotate(0deg);
+      animation-timing-function: ease-in-out;
+    }
+
+    87.2%,
+    100% {
+      transform: rotate(360deg);
+    }
   }
 
   .is-verifying .otp-box {
     animation: otp-sequence 2.75s forwards;
   }
+
   .is-verifying .otp-box::after {
     animation: otp-arcs 2.75s forwards;
   }
+
   .is-verifying .otp-orbit-wrapper {
     animation: otp-orbit 2.75s forwards;
   }
@@ -193,9 +243,23 @@
   }
 
   @keyframes single-box-anim {
-    0%, 91.6% { transform: scale(0.1); opacity: 0; }
-    91.7% { transform: scale(0.1); opacity: 1; animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
-    100% { transform: scale(1); opacity: 1; }
+
+    0%,
+    91.6% {
+      transform: scale(0.1);
+      opacity: 0;
+    }
+
+    91.7% {
+      transform: scale(0.1);
+      opacity: 1;
+      animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
   }
 
   .is-verifying .single-box {
@@ -216,8 +280,15 @@
   }
 
   @keyframes ring-expand {
-    0% { transform: scale(0.5); opacity: 0.8; }
-    100% { transform: scale(1.5); opacity: 0; }
+    0% {
+      transform: scale(0.5);
+      opacity: 0.8;
+    }
+
+    100% {
+      transform: scale(1.5);
+      opacity: 0;
+    }
   }
 
   .is-success .green-ring {
@@ -233,9 +304,15 @@
   }
 
   @keyframes checkmark-draw {
-    0% { stroke-dashoffset: 48; }
-    100% { stroke-dashoffset: 0; }
+    0% {
+      stroke-dashoffset: 48;
+    }
+
+    100% {
+      stroke-dashoffset: 0;
+    }
   }
+
   .animate-check {
     stroke-dasharray: 48;
     stroke-dashoffset: 48;
@@ -244,21 +321,34 @@
   }
 
   @keyframes error-shake {
-    0%, 100% { transform: translateX(0); }
-    20%, 60% { transform: translateX(-6px); }
-    40%, 80% { transform: translateX(6px); }
+
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+
+    20%,
+    60% {
+      transform: translateX(-6px);
+    }
+
+    40%,
+    80% {
+      transform: translateX(6px);
+    }
   }
+
   .animate-error-shake {
     animation: error-shake 0.4s ease-in-out;
   }
-  
+
   /* Background gradients */
   .bg-glassy-dark {
     background-color: #0a0a0a;
-    background-image: 
+    background-image:
       radial-gradient(circle at 100% 0%, rgba(242, 179, 27, 0.15) 0%, transparent 50%),
       radial-gradient(circle at 0% 100%, rgba(201, 162, 39, 0.1) 0%, transparent 60%),
-      linear-gradient(135deg, rgba(20,20,20,1) 0%, #0a0a0a 100%);
+      linear-gradient(135deg, rgba(20, 20, 20, 1) 0%, #0a0a0a 100%);
   }
 
   .glass-card {
@@ -268,28 +358,33 @@
     box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
     clip-path: polygon(32px 0, 100% 0, 100% 100%, 0 100%, 0 32px);
   }
-  
+
   .glass-card-glow {
     box-shadow: 0 0 40px rgba(242, 179, 27, 0.15);
   }
+
   .glass-card-glow-success {
     box-shadow: 0 0 40px rgba(16, 185, 129, 0.2);
   }
 
   /* Reduced motion */
   @media (prefers-reduced-motion: reduce) {
-    .animate-form-enter,
-    .char-translate-wrap,
-    .char-bob-wrap,
-    .char-arrive-wrap,
-    .char-idle-wrap,
-    .shadow-pulse-wrap {
+
+    .animate-auth-card-enter {
       animation: none !important;
       transform: none !important;
       opacity: 1 !important;
     }
-    
-    .otp-box, .otp-orbit-wrapper, .single-box, .green-ring, .animate-check, .animate-error-shake, .overlay-figure, .overlay-door, .overlay-speed-lines {
+
+    .otp-box,
+    .otp-orbit-wrapper,
+    .single-box,
+    .green-ring,
+    .animate-check,
+    .animate-error-shake,
+    .overlay-figure,
+    .overlay-door,
+    .overlay-speed-lines {
       animation: none !important;
       transform: none !important;
     }
@@ -307,8 +402,13 @@
 }
 
 @keyframes figure-wiggle {
-  0% { transform: rotate(-8deg); }
-  100% { transform: rotate(8deg); }
+  0% {
+    transform: rotate(-8deg);
+  }
+
+  100% {
+    transform: rotate(8deg);
+  }
 }
 
 /* Logout Overlay Animations */
@@ -322,9 +422,21 @@
 }
 
 @keyframes overlay-door-open {
-  0%, 15% { transform: rotateY(0deg); }
-  35%, 60% { transform: rotateY(-80deg); }
-  80%, 100% { transform: rotateY(0deg); }
+
+  0%,
+  15% {
+    transform: rotateY(0deg);
+  }
+
+  35%,
+  60% {
+    transform: rotateY(-80deg);
+  }
+
+  80%,
+  100% {
+    transform: rotateY(0deg);
+  }
 }
 
 .doorway-light {
@@ -332,9 +444,23 @@
 }
 
 @keyframes doorway-glow {
-  0%, 15% { opacity: 0; box-shadow: none; }
-  35%, 60% { opacity: 1; filter: drop-shadow(0 0 10px rgba(255,255,255,0.8)); }
-  80%, 100% { opacity: 0; }
+
+  0%,
+  15% {
+    opacity: 0;
+    box-shadow: none;
+  }
+
+  35%,
+  60% {
+    opacity: 1;
+    filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.8));
+  }
+
+  80%,
+  100% {
+    opacity: 0;
+  }
 }
 
 .overlay-figure {
@@ -343,12 +469,36 @@
 }
 
 @keyframes overlay-figure-run {
-  0% { transform: translateX(0) scale(1) rotate(0); opacity: 1; }
-  10% { transform: translateX(10px) translateY(-5px) scale(0.9) rotate(5deg); opacity: 1; }
-  20% { transform: translateX(20px) translateY(0) scale(0.8) rotate(0); opacity: 1; }
-  30% { transform: translateX(25px) translateY(-3px) scale(0.7) rotate(5deg); opacity: 1; }
-  45% { transform: translateX(35px) translateY(0) scale(0.5) rotate(0); opacity: 0.5; }
-  55%, 100% { transform: translateX(40px) scale(0.3); opacity: 0; }
+  0% {
+    transform: translateX(0) scale(1) rotate(0);
+    opacity: 1;
+  }
+
+  10% {
+    transform: translateX(10px) translateY(-5px) scale(0.9) rotate(5deg);
+    opacity: 1;
+  }
+
+  20% {
+    transform: translateX(20px) translateY(0) scale(0.8) rotate(0);
+    opacity: 1;
+  }
+
+  30% {
+    transform: translateX(25px) translateY(-3px) scale(0.7) rotate(5deg);
+    opacity: 1;
+  }
+
+  45% {
+    transform: translateX(35px) translateY(0) scale(0.5) rotate(0);
+    opacity: 0.5;
+  }
+
+  55%,
+  100% {
+    transform: translateX(40px) scale(0.3);
+    opacity: 0;
+  }
 }
 
 .overlay-speed-lines {
@@ -356,9 +506,24 @@
 }
 
 @keyframes overlay-speed-lines {
-  0%, 10% { transform: translateX(-10px); opacity: 0; }
-  15%, 25% { transform: translateX(5px); opacity: 1; }
-  35%, 100% { transform: translateX(15px); opacity: 0; }
+
+  0%,
+  10% {
+    transform: translateX(-10px);
+    opacity: 0;
+  }
+
+  15%,
+  25% {
+    transform: translateX(5px);
+    opacity: 1;
+  }
+
+  35%,
+  100% {
+    transform: translateX(15px);
+    opacity: 0;
+  }
 }
 
 .overlay-text-fade {
@@ -367,6 +532,659 @@
 }
 
 @keyframes overlay-text-in {
-  0%, 65% { opacity: 0; transform: translateY(10px); }
-  85%, 100% { opacity: 1; transform: translateY(0); }
+
+  0%,
+  65% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  85%,
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dash-flow {
+  from {
+    stroke-dashoffset: 28;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-dash-flow {
+  animation: dash-flow 1.2s linear infinite;
+}
+
+/* ==========================================================================
+   Bottom Navigation Component (Floating Glass Bar & Spring Glow Tiles)
+   ========================================================================== */
+
+/* Floating bar wrapper */
+.bottom-nav-container {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-dock);
+  display: flex;
+  justify-content: center;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 12px));
+  pointer-events: none;
+}
+
+/* The floating glass navigation bar */
+.bottom-nav-bar {
+  pointer-events: auto;
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 0.75rem;
+  border-radius: 1.75rem; /* rounded-3xl */
+  overflow: visible; /* Prevents elevated active tile from clipping */
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--border);
+  box-shadow: 
+    0 12px 32px -4px rgba(0, 0, 0, 0.08),
+    0 4px 12px rgba(0, 0, 0, 0.04);
+  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.dark .bottom-nav-bar {
+  background: rgba(15, 18, 28, 0.72);
+  border: 1px solid rgba(59, 130, 246, 0.22); /* 1px subtle blue-ish border */
+  box-shadow: 
+    inset 0 -1px 2px 0 rgba(59, 130, 246, 0.16), /* soft inner glow along the bottom edge */
+    0 16px 36px -6px rgba(0, 0, 0, 0.65),
+    0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+/* Nav item link */
+.bottom-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  outline: none;
+  border-radius: 1rem;
+}
+
+.bottom-nav-item:focus-visible .bottom-nav-tile {
+  outline: 2px solid var(--tab-color);
+  outline-offset: 3px;
+}
+
+/* Icon tile base */
+.bottom-nav-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 1rem; /* rounded-2xl */
+  transform-origin: center bottom;
+  will-change: transform, box-shadow, opacity;
+  transition: 
+    transform 350ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 350ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    width 300ms ease,
+    height 300ms ease,
+    background 300ms ease,
+    border-color 300ms ease,
+    color 250ms ease;
+  user-select: none;
+  cursor: pointer;
+}
+
+/* Inactive tile: light theme */
+.bottom-nav-tile:not(.is-popped):not(.is-toned-down) {
+  background: rgba(0, 0, 0, 0.04);
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  color: var(--text-muted);
+}
+
+/* Inactive tile: dark theme */
+.dark .bottom-nav-tile:not(.is-popped):not(.is-toned-down) {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* ==========================================================================
+   Full Pop-Up State (Hovered / Focused, or Active when not hovering others)
+   ========================================================================== */
+
+.bottom-nav-tile.is-popped {
+  width: 52px;
+  height: 50px;
+  transform: translateY(-10px) scale(1.3);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--tab-color) 80%, white 20%) 0%,
+    var(--tab-color) 46%,
+    color-mix(in srgb, var(--tab-color) 78%, black 22%) 100%
+  );
+  border: 1px solid color-mix(in srgb, var(--tab-color) 62%, white 38%);
+  color: #ffffff;
+  box-shadow: 
+    inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.65),
+    0 8px 24px color-mix(in srgb, var(--tab-color) 55%, transparent);
+}
+
+.bottom-nav-tile.is-popped .bottom-nav-icon {
+  color: #ffffff;
+  transform: translateY(-3px) scale(0.92);
+}
+
+.bottom-nav-tile.is-popped .bottom-nav-label {
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+  transition: opacity 180ms ease 120ms, transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1) 120ms, visibility 0s 120ms;
+}
+
+/* ==========================================================================
+   Toned Down State (Active tab while another tab is hovered/focused)
+   ========================================================================== */
+
+.bottom-nav-tile.is-toned-down {
+  width: 46px;
+  height: 44px;
+  transform: translateY(-4px) scale(1.1);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--tab-color) 70%, white 15%) 0%,
+    var(--tab-color) 46%,
+    color-mix(in srgb, var(--tab-color) 75%, black 20%) 100%
+  );
+  border: 1px solid color-mix(in srgb, var(--tab-color) 50%, white 30%);
+  color: #ffffff;
+  box-shadow: 
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.4),
+    0 4px 14px color-mix(in srgb, var(--tab-color) 32%, transparent);
+}
+
+.bottom-nav-tile.is-toned-down .bottom-nav-icon {
+  color: #ffffff;
+  transform: translateY(-2px) scale(0.95);
+}
+
+.bottom-nav-tile.is-toned-down .bottom-nav-label {
+  opacity: 0.6;
+  transform: translateY(0);
+  visibility: visible;
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+
+/* Press feedback */
+.bottom-nav-item:active .bottom-nav-tile:not(.is-popped) {
+  transform: scale(0.94);
+  transition-duration: 100ms;
+}
+
+.bottom-nav-item:active .bottom-nav-tile.is-popped {
+  transform: translateY(-8px) scale(1.22);
+  transition-duration: 100ms;
+}
+
+/* Tab icon */
+.bottom-nav-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  transition: transform 250ms ease, color 200ms ease;
+}
+
+/* Micro label */
+.bottom-nav-label {
+  position: absolute;
+  bottom: 5px;
+  font-size: 9px;
+  line-height: 1;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 120ms ease, transform 120ms ease, visibility 0s 120ms;
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav-tile,
+  .bottom-nav-tile.is-popped,
+  .bottom-nav-tile.is-toned-down,
+  .bottom-nav-item:active .bottom-nav-tile,
+  .bottom-nav-icon,
+  .bottom-nav-label {
+    transform: none !important;
+    animation: none !important;
+    transition: opacity 200ms ease, background 200ms ease, border-color 200ms ease, box-shadow 200ms ease !important;
+  }
+}
+
+/* ==========================================================================
+   Touch-First Mobile Sidebar Styles
+   ========================================================================== */
+
+#sidebar-panel {
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.sidebar-item-touch {
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  touch-action: pan-y;
+  transition: transform 150ms ease-out, background-color 150ms ease-out;
+}
+
+/* Glowing Vertical Orange Bar on Left Edge */
+.sidebar-orange-bar {
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3.5px;
+  border-radius: 0 4px 4px 0;
+  background: #FF7A1A;
+  transform-origin: center;
+  pointer-events: none;
+  transition: transform 150ms ease-out, opacity 150ms ease-out;
+  box-shadow: 0 0 10px rgba(255, 122, 26, 0.8), 0 0 18px rgba(255, 122, 26, 0.4);
+}
+
+/* Radiant Ambient Orange Glow Effect */
+.sidebar-ambient-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 122, 26, 0.22) 0%, rgba(255, 122, 26, 0.05) 50%, transparent 100%);
+  box-shadow: inset 3px 0 14px rgba(255, 122, 26, 0.45);
+  transition: opacity 150ms ease-out;
+}
+
+/* Soft Active Press Effect (:active / pointerdown) */
+.sidebar-item-touch:active,
+.sidebar-item-pressed {
+  transform: scale(0.97);
+}
+
+.sidebar-item-pressed .sidebar-orange-bar {
+  transform: scaleY(1);
+  opacity: 0.8;
+}
+
+.sidebar-item-pressed .sidebar-ambient-glow {
+  opacity: 0.5;
+}
+
+/* Current Route Active Effect (Full Bar, Glow, Bold) */
+.sidebar-item-current {
+  font-weight: 700;
+}
+
+.sidebar-item-current .sidebar-orange-bar {
+  transform: scaleY(1);
+  opacity: 1;
+}
+
+.sidebar-item-current .sidebar-ambient-glow {
+  opacity: 1;
+}
+
+/* Optional desktop-only hover isolation (only on fine pointer devices) */
+@media (hover: hover) and (pointer: fine) {
+  .sidebar-item-touch:hover:not(.sidebar-item-current) {
+    background-color: rgba(255, 255, 255, 0.04);
+  }
+}
+
+/* Reduced motion support for sidebar */
+@media (prefers-reduced-motion: reduce) {
+  #sidebar-panel,
+  #sidebar-backdrop,
+  .sidebar-orange-bar,
+  .sidebar-ambient-glow,
+  .sidebar-item-touch {
+    transform: none !important;
+    animation: none !important;
+    transition: opacity 150ms ease !important;
+  }
+}
+
+/* ========================================================
+   LEAFLET REAL OPENSTREETMAP STYLING
+   ======================================================== */
+
+/* Base map container matches theme background */
+.leaflet-container {
+  background-color: var(--bg) !important;
+  font-family: inherit;
+  z-index: var(--z-map);
+  outline: none;
+}
+
+/* Dark mode OSM tile pane filter: converts light OSM tiles to sleek native dark map */
+.dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9);
+}
+
+/* Subtle OpenStreetMap attribution in bottom-left */
+.leaflet-control-attribution {
+  background: rgba(0, 0, 0, 0.45) !important;
+  color: rgba(255, 255, 255, 0.7) !important;
+  font-size: 10px !important;
+  line-height: 1.3 !important;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-radius: 6px;
+  padding: 2px 7px !important;
+  margin: 0 0 8px 8px !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  pointer-events: auto;
+}
+
+.dark .leaflet-control-attribution {
+  background: rgba(18, 18, 20, 0.65) !important;
+  color: rgba(240, 240, 245, 0.6) !important;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.leaflet-control-attribution a {
+  color: inherit !important;
+  text-decoration: none !important;
+}
+
+.leaflet-control-attribution a:hover {
+  text-decoration: underline !important;
+}
+
+/* Soft Pulsing Radar Ring for Campus Marker & Locate Marker */
+@keyframes campus-radar-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  70% {
+    opacity: 0.25;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+.animate-radar-pulse {
+  animation: campus-radar-pulse 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@keyframes gps-dot-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 0.85;
+  }
+}
+
+.animate-gps-dot {
+  animation: gps-dot-pulse 1.8s ease-in-out infinite;
+}
+
+/* Route Polyline Glow */
+.route-polyline-glow {
+  filter: drop-shadow(0 0 6px rgba(255, 138, 31, 0.75));
+}
+
+/* Leaflet Popup Styling */
+.leaflet-popup-content-wrapper {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2) !important;
+  padding: 2px !important;
+}
+
+.leaflet-popup-tip {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+}
+
+.leaflet-popup-content {
+  margin: 8px 12px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+
+/* ========================================================
+   SEARCH BAR DOCK — TRANSFORM-ONLY SLIDE ANIMATION
+   No border-radius animation. No layout-property animation.
+   ======================================================== */
+
+@keyframes item-stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-stagger-item {
+  animation: item-stagger-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ---- Scrim (dim overlay behind open bar) ---- */
+.dock-scrim {
+  position: fixed;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0.35);
+  transition: opacity 300ms ease;
+  z-index: var(--z-dim);
+  -webkit-tap-highlight-color: transparent;
+}
+.dock-scrim[data-open="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ---- Dock wrapper — positioned at top:0 always, slides via transform ---- */
+.dock {
+  position: fixed;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  max-width: 512px;
+  margin-left: auto;
+  margin-right: auto;
+  z-index: var(--z-dock);
+  --bar-h: 56px;
+  /* Resting position: translate down to bottom of screen */
+  transform: translate3d(0, calc(100dvh - var(--bar-h) - env(safe-area-inset-bottom, 0px) - 16px), 0);
+  transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1), opacity 250ms ease;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+}
+.dock[data-open="true"] {
+  transform: translate3d(0, calc(env(safe-area-inset-top, 0px) + 12px), 0);
+}
+
+/* ---- Dock card: the ONLY element with background, border, shadow, border-radius 28px ---- */
+.dock-card {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 28px;
+  overflow: hidden;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.14);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: box-shadow 300ms ease;
+}
+.dock[data-open="true"] .dock-card {
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+/* ---- Bar — NO own margin, left/right offset, border, shadow, or border-radius ---- */
+.dock-bar {
+  height: var(--bar-h);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  background: transparent;
+  overflow: hidden;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 1px divider line between bar and panel */
+.dock[data-open="true"] .dock-bar {
+  border-bottom: 1px solid var(--border);
+}
+
+/* ---- Suggestions panel — NO own margin, left/right offset, border, shadow, or border-radius ---- */
+.dock-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 300ms ease 150ms;
+  margin: 0;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  background: transparent;
+  overflow: hidden;
+  overflow-x: hidden;
+  box-sizing: border-box;
+  width: 100%;
+}
+.dock[data-open="true"] .dock-panel {
+  grid-template-rows: 1fr;
+}
+
+.dock-panel > .dock-inner,
+.dock-panel > .inner {
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+  max-height: calc(100dvh - 120px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
+}
+
+/* Focus rings INSIDE the card (outline-offset: -2px) */
+.dock-card :focus-visible {
+  outline: 2px solid var(--color-primary-500, #FF8A1F) !important;
+  outline-offset: -2px !important;
+  box-shadow: none !important;
+}
+
+/* Reduced motion: plain fade, no motion */
+@media (prefers-reduced-motion: reduce) {
+  .dock {
+    transition: opacity 150ms ease !important;
+    transform: none !important;
+    will-change: auto !important;
+    /* Show at correct position based on data-open */
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+    top: auto;
+  }
+  .dock[data-open="true"] {
+    top: calc(env(safe-area-inset-top, 0px) + 12px);
+    bottom: auto;
+    transform: none !important;
+  }
+  .dock-panel {
+    transition: none !important;
+  }
+  .dock-scrim {
+    transition: opacity 150ms ease !important;
+  }
+  .animate-stagger-item {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .animate-pin-drop,
+  .animate-shadow-scale {
+    animation: none !important;
+  }
+}
+
+/* ========================================================
+   GOOGLE MAPS STYLE TEARDROP PIN DROP & SHADOW ANIMATIONS
+   ======================================================== */
+
+@keyframes pin-drop-anim {
+  0% {
+    transform: translateY(-30px);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  80% {
+    transform: translateY(-6px);
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes shadow-scale-anim {
+  0% {
+    transform: scale(0.2);
+    opacity: 0.1;
+  }
+  60% {
+    transform: scale(1.15);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+}
+
+.animate-pin-drop {
+  animation: pin-drop-anim 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+}
+
+.animate-shadow-scale {
+  transform-origin: center;
+  animation: shadow-scale-anim 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
 }
